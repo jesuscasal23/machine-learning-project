@@ -91,6 +91,8 @@ def build_docx(path: Path) -> None:
         if el.tag != qn("w:sectPr"):
             body.remove(el)
 
+    pending = {"break": False}
+
     def para(markup="", align=None, indent=True, hanging=False, bold=False, before=None, keep=False, single=False):
         p = doc.add_paragraph()
         pf = p.paragraph_format
@@ -103,6 +105,8 @@ def build_docx(path: Path) -> None:
         elif indent:
             pf.first_line_indent = Inches(0.5)
         pf.keep_with_next = keep or None
+        if pending["break"]:
+            pf.page_break_before, pending["break"] = True, False
         for text, b, i, code, sub in runs(markup):
             r = p.add_run(text)
             r.bold, r.italic = (b or bold) or None, i or None
@@ -113,7 +117,8 @@ def build_docx(path: Path) -> None:
         return p
 
     def page_break():
-        doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        # Start the next paragraph on a new page (avoids an empty page when a break lands at a page end).
+        pending["break"] = True
 
     C = WD_ALIGN_PARAGRAPH.CENTER
     # Title page, as laid out in the template.
