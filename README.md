@@ -9,7 +9,7 @@ Project 3 of the AI Mastery Capstone (Machine Learning Foundations). This is a s
 - `modeling.ipynb`: the full workflow, from loading and preprocessing to training and evaluation
 - `module_summary.pdf`: the written report with citations, in APA 7 student-paper layout
 - `module_summary.docx`: Word version of the same report
-- `report/`: the report text (`report_content.py`) and the script that builds the PDF and Word files (`.venv/bin/python report/apa_report.py .`)
+- `report/`: the report text (`report_content.py`) and the course APA 7 template, and the script that fills the template and exports the PDF with Pages on macOS (`.venv/bin/python report/apa_report.py .`)
 - `bank-additional-full.csv`: the original dataset
 - `figures/`: figures saved by the notebook
 - `requirements.txt`: exact package versions (`pip freeze`)
