@@ -91,7 +91,7 @@ table(1, "Test-Set Performance of the Tuned Random Forest and Comparison Models"
     ["Logistic regression (0.67)", "0.800", "0.446", "0.459", "0.561", "0.505", "0.876"],
     ["Baseline (always \"no\")", "0.500", "0.113", "0.000", "0.000", "0.000", "0.887"],
 ], "From modeling.ipynb, Section 5. Test set: 8,236 calls, 928 of them subscriptions. Thresholds were chosen on "
-   "training data only.", [2.0, 0.72, 1.0, 0.72, 0.55, 0.45, 0.7])
+   "training data only.", [1.85, 0.7, 0.95, 0.85, 0.65, 0.55, 0.85])
 P("Figure 2 shows the confusion matrix and both curves. Of 8,236 test clients, the model flagged 1,215: 569 were "
   "real subscribers and 646 were not, and 359 subscribers were missed. The precision-recall curve shows that "
   "precision is around 0.8 for the clients the model is most confident about and falls as more clients are "
