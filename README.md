@@ -17,9 +17,9 @@ Project 3 of the AI Mastery Capstone (Machine Learning Foundations). This is a s
 ## How to run
 
 ```bash
-python3 -m venv .venv
+python3.15 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/jupyter notebook modeling.ipynb
 ```
 
-Then choose **Kernel → Restart & Run All**. A full run takes a few minutes. Built and tested with Python 3.15.
+Then choose **Kernel → Restart Kernel and Run All Cells**. A full run takes a few minutes. Built and tested with Python 3.15, which the pinned package versions need.
