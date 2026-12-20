@@ -23,10 +23,17 @@ P("The dataset records telemarketing calls that a Portuguese retail bank made be
   ", " + C("day_of_week") + ", number of calls in this campaign), earlier campaigns (" + C("pdays") + ", " +
   C("previous") + ", " + C("poutcome") + "), and five national economic indicators, such as the three-month "
   "Euribor interest rate (" + C("euribor3m") + ") and the number of employees in the economy (" +
-  C("nr.employed") + "). Only 11.3% of calls ended in a subscription, which makes the target strongly imbalanced; "
-  "the share of successful calls also rises sharply over time, from under 5% in the earliest 30% of calls to 46% in "
-  "the latest tenth of the file (Figure 1).")
-figure("fig1_target_balance_and_time.png", 1, "Class Balance of the Target and Share of Subscriptions Over Time", 6.3)
+  C("nr.employed") + "). Only 11.3% of calls ended in a subscription, which makes the target strongly imbalanced "
+  "(Figure 1). The share of successful calls also rises sharply over time, from under 5% in the earliest 30% of "
+  "calls to 46% in the latest tenth of the file (Figure 2).")
+figure("fig1_target_classes.png", 1, "Class Balance of the Target", 4.2,
+       "Produced in modeling.ipynb. 36,548 calls (88.7%) ended with \"no\" and 4,640 (11.3%) with \"yes\". A model "
+       "that always says \"no\" is therefore already 88.7% accurate, which is why accuracy is not used to compare the "
+       "models.")
+figure("fig2_share_yes_over_time.png", 2, "Share of Subscriptions by Position in the File (Time Order)", 4.8,
+       "Produced in modeling.ipynb. The file is ordered by date, so each point is one tenth of the calls, from the "
+       "earliest (May 2008) to the latest (November 2010). The rate stays between 5.5% and 6.6% in the middle 30% of "
+       "the calls, rises to between 10.2% and 15.7% in the next 30%, and jumps to 45.9% in the last tenth.")
 
 # ---------- Modeling Approach ----------
 P("Modeling Approach", "h1")
@@ -85,10 +92,6 @@ P("In cross-validation, logistic regression reached ROC-AUC 0.791 and average pr
   "the held-out test set. The tuned random forest achieved ROC-AUC 0.811 and average precision 0.493. Its "
   "average precision is close to the 0.468 it reached in cross-validation, which indicates it did not overfit the "
   "training data.")
-P("At the chosen threshold of 0.64, it found 61.3% of all subscribers (recall). Of the clients it flagged, 46.8% "
-  "actually subscribed (precision). The default threshold of 0.5 would have found slightly more subscribers, but "
-  "with clearly lower precision (0.399). The random forest beat logistic regression on every metric. But it never "
-  "did so by more than about five percentage points.")
 table(1, "Test-Set Performance of the Tuned Random Forest and Comparison Models", [
     ["Model", "ROC-AUC", "Avg. precision", "Precision", "Recall", "F1", "Accuracy"],
     ["Random forest (threshold 0.64)", "0.811", "0.493", "0.468", "0.613", "0.531", "0.878"],
@@ -97,22 +100,35 @@ table(1, "Test-Set Performance of the Tuned Random Forest and Comparison Models"
     ["Baseline (always \"no\")", "0.500", "0.113", "0.000", "0.000", "0.000", "0.887"],
 ], "From modeling.ipynb, Section 5. Test set: 8,236 calls, 928 of them subscriptions. Thresholds were chosen on "
    "training data only.", [1.85, 0.7, 0.95, 0.85, 0.65, 0.55, 0.85])
-P("Figure 2 shows the confusion matrix and both curves. Of 8,236 test clients, the model flagged 1,215. Of these, "
-  "569 were real subscribers and 646 were not. Another 359 subscribers were missed. The precision-recall curve "
-  "shows that precision is around 0.8 for the clients the model is most confident about. Precision then falls as "
-  "more clients are flagged. The random forest also sits above logistic regression along most of the curve. On the "
-  "ROC curve the two models are almost identical. This illustrates the point made by Saito and Rehmsmeier (2015).")
-figure("fig2_confusion_roc_pr.png", 2, "Confusion Matrix, ROC Curve and Precision-Recall Curve on the Test Set", 6.5)
+P("At the chosen threshold of 0.64, it found 61.3% of all subscribers (recall). Of the clients it flagged, 46.8% "
+  "actually subscribed (precision). The default threshold of 0.5 would have found slightly more subscribers, but "
+  "with clearly lower precision (0.399). The random forest beat logistic regression on every metric. But it never "
+  "did so by more than about five percentage points.")
+figure("fig3_confusion_matrix.png", 3, "Confusion Matrix of the Tuned Random Forest on the Test Set", 4.2)
+P("Figure 3 shows the confusion matrix at the chosen threshold of 0.64. Of 8,236 test clients, the model flagged "
+  "1,215. Of these, 569 were real subscribers and 646 were not. Another 359 subscribers were missed. Of the 7,308 "
+  "clients who did not subscribe, the model correctly left 6,662 (91.2%) off the list.")
+figure("fig4_roc_curve.png", 4, "ROC Curve of the Random Forest and Logistic Regression on the Test Set", 5.0)
+P("Figure 4 shows the ROC curves of both models. The two curves lie almost on top of each other, with an area under "
+  "the curve of 0.811 for the random forest and 0.800 for logistic regression. Both are far above the diagonal "
+  "line, which is what a model that guesses at random would get.")
+figure("fig5_precision_recall_curve.png", 5, "Precision-Recall Curve of the Random Forest and Logistic Regression on "
+       "the Test Set", 5.0)
+P("Figure 5 shows the precision-recall curves, and here the difference is easier to see. Precision is around 0.8 for "
+  "the clients the model is most confident about, and it falls as more clients are flagged. The random forest sits "
+  "above logistic regression along most of the curve (average precision 0.493 against 0.446), and both are far above "
+  "the 11.3% that random calling would reach. So the precision-recall curve shows a gap that the ROC curve hides, "
+  "which is the point made by Saito and Rehmsmeier (2015).")
 P("I then ranked the test clients by the model's score. The top 10% contained 46.7% of all subscribers. Of those "
   "calls, 52.6% were successes. That is 4.7 times the 11.3% rate of random calling. The top 20% reached 66.6% of "
   "subscribers, and the top half reached 83.6%. Moro, Cortez, and Rita (2014) reported reaching 79% of subscribers "
   "with half of the clients. But they used more features and a time-ordered test, so the two figures are not "
   "directly comparable.")
-P("Permutation importance (Breiman, 2001; Figure 3) shows what the model relies on most. At the top are the economic indicators: "
+figure("fig6_permutation_importance.png", 6, "Top 10 Features by Permutation Importance on the Test Set", 5.2)
+P("Permutation importance (Breiman, 2001; Figure 6) shows what the model relies on most. At the top are the economic indicators: "
   "the number of employees (" + C("nr.employed") + ") and the Euribor rate (" + C("euribor3m") + "). Next come "
   "whether the client was contacted in an earlier campaign, and the contact channel. Personal details such as job "
   "and education matter much less.")
-figure("fig3_permutation_importance.png", 3, "Top 10 Features by Permutation Importance on the Test Set", 5.2)
 P("Two further checks qualify these results. The first one split the test set by age. Ranking quality was highest "
   "for clients aged 17 to 29 (ROC-AUC 0.847) and lowest for clients aged 60 and over (0.734). The model flagged "
   "82.3% of the older group as likely subscribers, while 40.9% actually subscribed. It also found only 52.8% of "
