@@ -82,8 +82,9 @@ P("<b>Assumptions.</b> The random forest makes no assumption about the shape of 
 P("Results", "h1")
 P("In cross-validation, logistic regression reached ROC-AUC 0.791 and average precision 0.447. The untuned random "
   "forest reached 0.796 and 0.466. Both were far above the baseline (0.500 and 0.113). Table 1 shows the results on "
-  "the held-out test set. The tuned random forest achieved ROC-AUC 0.811 and average precision 0.493. These are "
-  "close to its cross-validation scores, which indicates it did not overfit the training data.")
+  "the held-out test set. The tuned random forest achieved ROC-AUC 0.811 and average precision 0.493. Its "
+  "average precision is close to the 0.468 it reached in cross-validation, which indicates it did not overfit the "
+  "training data.")
 P("At the chosen threshold of 0.64, it found 61.3% of all subscribers (recall). Of the clients it flagged, 46.8% "
   "actually subscribed (precision). The default threshold of 0.5 would have found slightly more subscribers, but "
   "with clearly lower precision (0.399). The random forest beat logistic regression on every metric. But it never "
@@ -107,7 +108,7 @@ P("I then ranked the test clients by the model's score. The top 10% contained 46
   "subscribers, and the top half reached 83.6%. Moro, Cortez, and Rita (2014) reported reaching 79% of subscribers "
   "with half of the clients. But they used more features and a time-ordered test, so the two figures are not "
   "directly comparable.")
-P("Permutation importance (Figure 3) shows what the model relies on most. At the top are the economic indicators: "
+P("Permutation importance (Breiman, 2001; Figure 3) shows what the model relies on most. At the top are the economic indicators: "
   "the number of employees (" + C("nr.employed") + ") and the Euribor rate (" + C("euribor3m") + "). Next come "
   "whether the client was contacted in an earlier campaign, and the contact channel. Personal details such as job "
   "and education matter much less.")
@@ -118,8 +119,9 @@ P("Two further checks qualify these results. The first one split the test set by
   "subscribers aged 30 to 59.")
 P("The second check trained the model on the earliest 80% of calls and tested it on the latest 20%. Here ROC-AUC "
   "fell from 0.811 to 0.715, and recall fell from 0.613 to 0.331. Average precision stayed similar (0.505). "
-  "However, the subscription rate in that later period was 30.8% instead of 6.4%. So the gain over random calling "
-  "was much smaller.")
+  "However, the subscription rate in that later period was 30.8%, against 11.3% in the random test set (and 6.4% "
+  "in the earlier calls the model was trained on). A model that guesses at random gets an average precision equal "
+  "to that rate. So the gain over random calling was much smaller.")
 
 # ---------- Non-technical ----------
 P("Interpretation for a Non-Technical Audience", "h1")
@@ -147,7 +149,7 @@ P("<b>Time dependence and optimistic estimates.</b> The main limitation is that 
   "where patterns in data change over time. The random-split scores should therefore be read as an upper bound. "
   "Moro, Cortez, and Rita (2014) likewise tested their models on the most recent data rather than on a random "
   "sample. A deployed version should be validated on the most recent period and retrained regularly.")
-P("<b>Age-related bias.</b> Age is a personal attribute, and the model treats age groups very differently. It "
+P("<b>Age-Related Bias.</b> Age is a personal attribute, and the model treats age groups very differently. It "
   "over-predicts subscriptions for clients aged 60 and over (82.3% flagged vs. 40.9% actual), and it ranks them "
   "least well. Older clients did subscribe more often in this data. But the model turns that pattern into a much "
   "stronger rule. If it were used to decide who is called, it would contact older clients far more often. That "
