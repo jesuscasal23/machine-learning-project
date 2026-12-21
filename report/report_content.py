@@ -52,8 +52,12 @@ P("<b>Data preparation.</b> Before any model could be trained, the data needed f
   "advise against using it in a realistic model (Moro, Cortez, &amp; Rita, 2014). Using it would be <i>data "
   "leakage</i>: information that is not available at prediction time makes the model look better than it can be in "
   "practice (scikit-learn developers, n.d.).")
-P("The " + C("pdays") + " column uses 999 as a code for \"never contacted before\" in 96.3% of rows, so I replaced it "
-  "with a 0/1 flag, " + C("previously_contacted") + ". Six categorical columns mark missing values as \"unknown\" "
+P("The " + C("pdays") + " column gives the days since the last contact in an earlier campaign, but it is 999 in "
+  "96.3% of rows. The documentation says this code means \"never contacted before\", yet 4,110 of these rows do "
+  "show earlier contacts in the " + C("previous") + " column. So the code only shows that no number of days was "
+  "recorded, and I replaced the column with a 0/1 flag, " + C("previously_contacted") + ", which is 1 when a number "
+  "is given (1,515 rows).")
+P("Six categorical columns mark missing values as \"unknown\" "
   "(20.9% of rows in " + C("default") + ", under 5% elsewhere). I kept \"unknown\" as its own category, because "
   "deleting those rows would remove about a quarter of the data. Categorical columns were then one-hot encoded (62 "
   "model inputs in total), and numeric columns were standardised.")
@@ -145,8 +149,9 @@ figure("fig6_permutation_importance.png", 6, "Top 10 Features by Permutation Imp
 P("Figure 6 shows the permutation importance of each feature (Breiman, 2001), which is how much the model's average "
   "precision drops when that feature is shuffled. At the top are the economic indicators: "
   "the number of employees (" + C("nr.employed") + ") and the Euribor rate (" + C("euribor3m") + "). Next come "
-  "whether the client was contacted in an earlier campaign, and the contact channel. Personal details such as job "
-  "and education matter much less.")
+  "the " + C("previously_contacted") + " flag and the contact channel. The flag mostly marks clients who had already "
+  "said \"yes\" in an earlier campaign (1,373 of 1,515 rows). Personal details such as job and education matter much "
+  "less.")
 P("Does it work equally well for all age groups?", "h2")
 P("No, it works clearly better for some age groups than for others. To check this, I split the test set by age. "
   "Ranking quality was highest "
@@ -184,7 +189,7 @@ P("<b>Time dependence and optimistic estimates.</b> The main limitation is that 
   "are identical for everyone called in the same period, so the model partly learns <i>when</i> a call was made. On "
   "later calls, ROC-AUC dropped to 0.715, and the threshold chosen on earlier data became far too strict. Mehrabi et "
   "al. (2021) describe this kind of problem as temporal bias, where patterns in data change over time. The "
-  "random-split scores are therefore an upper bound, and a deployed version should be tested on the most recent "
+  "random-split scores are therefore probably too optimistic, and a deployed version should be tested on the most recent "
   "calls and retrained regularly.")
 P("<b>Age-Related Bias.</b> The model treats age groups very differently. It over-predicts subscriptions for clients "
   "aged 60 and over (82.3% flagged vs. 40.9% actual), and it ranks them least well. Older clients did subscribe more "
